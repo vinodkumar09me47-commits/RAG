@@ -33,3 +33,24 @@ def test_rejects_invented_citations(monkeypatch):
     result = service.answer("a", "Question?", 3)
     assert result["sources"] == []
     assert "could not" in result["answer"]
+
+
+def test_follow_up_retrieves_using_resolved_question(monkeypatch):
+    seen = []
+
+    class RecordingEmbeddings:
+        def embed_query(self, question):
+            seen.append(question)
+            return [0.0] * 1536
+
+    def rewrite(question, history):
+        assert question == "Explain that simply"
+        assert history[0]["content"] == "ISO 27001 requirements"
+        return "Explain ISO 27001 requirements in simple language"
+
+    monkeypatch.setattr(service, "resolve_question", rewrite)
+    monkeypatch.setattr(service, "embeddings", lambda: RecordingEmbeddings())
+    monkeypatch.setattr(service, "retrieve", lambda *args: [])
+    service.answer("a", "Explain that simply", 6,
+                   history=[{"role": "user", "content": "ISO 27001 requirements"}])
+    assert seen == ["Explain ISO 27001 requirements in simple language"]

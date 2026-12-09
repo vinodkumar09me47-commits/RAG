@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ask questions across your documents and records, with sources.">
+  <title>Source — Your knowledge, in conversation</title>
+  <link rel="stylesheet" href="/assets/chat.css">
+  <script src="/assets/chat.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Source home"><span class="brand-icon">s</span>source<span class="brand-period">.</span></a>
+    <button id="new-chat" class="new-chat" type="button"><span aria-hidden="true">+</span> New conversation</button>
+    <div class="sidebar-label">YOUR WORKSPACE</div>
+    <div class="workspace-item"><span class="folder-icon" aria-hidden="true">▤</span><div>Knowledge assistant<small>Documents &amp; structured records</small></div></div>
+    <div class="sidebar-note"><span class="note-symbol" aria-hidden="true">✳</span><h3>Answers with a paper trail.</h3><p>Every supported answer includes the sources behind it, with page or row references when available.</p></div>
+    <div class="sidebar-bottom"><span class="avatar">Y</span><div>Your workspace<small>Private local session</small></div><button id="disconnect" type="button" class="text-button" hidden>Disconnect</button></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><span class="mobile-brand">source.</span><span class="breadcrumb">Workspace <span>/</span> <strong>Chat</strong></span></div><button id="new-chat-mobile" class="mobile-new-chat" type="button">New chat</button><span id="connection-state" class="connection-state">Not connected</span></header>
+    <section id="welcome" class="welcome">
+      <div class="eyebrow"><span aria-hidden="true">✳</span> CONNECT THE DOTS</div>
+      <h1>Your knowledge.<br><span>A conversation away.</span></h1>
+      <p>Ask your documents and data a question.<br>Get a clear answer, grounded in your sources.</p>
+      <div class="suggestions" aria-label="Suggested questions">
+        <button type="button" data-question="Summarize the main information security requirements in iso27001.pdf."><span class="card-symbol">▤</span><strong>Understand a document</strong><span>Summarize the key information security requirements.</span></button>
+        <button type="button" data-question="What does the Business Plan cost, and how quickly does support respond?"><span class="card-symbol">▦</span><strong>Connect facts across sources</strong><span>Compare plan pricing and the support policy.</span></button>
+        <button type="button" data-question="What does the indexed documentation say about risk assessment?"><span class="card-symbol">◎</span><strong>Find a specific detail</strong><span>Explore what your sources say about risk assessment.</span></button>
+      </div>
+    </section>
+    <section id="messages" class="messages" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></section>
+    <div class="composer-area">
+      <div id="notice" class="notice" role="status"></div>
+      <form id="chat-form" class="composer">
+        <label for="question" class="sr-only">Your question</label>
+        <textarea id="question" placeholder="Ask anything about your sources…" rows="1" maxlength="4000" disabled></textarea>
+        <div class="composer-bottom"><span>Grounded in your indexed knowledge</span><button id="send" type="submit" disabled>Send <span aria-hidden="true">↵</span></button></div>
+      </form>
+      <p class="fine-print">AI can make mistakes. Check the cited sources. <span>Enter to send · Shift + Enter for a new line</span></p>
+    </div>
+  </main>
+  <dialog id="connect-dialog" aria-labelledby="connect-title">
+    <form id="connect-form">
+      <span class="dialog-mark" aria-hidden="true">s</span>
+      <h2 id="connect-title">Connect your workspace</h2>
+      <p>Enter the RAG API secret from <code>API_KEYS</code> in your <code>.env</code> file.</p>
+      <label for="api-secret">RAG API secret</label>
+      <input id="api-secret" type="password" placeholder="Paste your workspace secret" autocomplete="off" required>
+      <p class="input-help">Use your RAG secret here. Your OpenAI key stays on the server. The secret is kept only in this tab’s memory.</p>
+      <p id="connect-error" class="connect-error" role="alert"></p>
+      <button id="connect-button" class="primary-button" type="submit">Connect workspace</button>
+    </form>
+  </dialog>
+</body>
+</html>

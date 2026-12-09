@@ -20,9 +20,17 @@ curl http://localhost:8000/v1/query \
 
 PowerShell users can use `Invoke-RestMethod` with the same JSON and headers. Health endpoints: `/health/live` and `/health/ready`; readiness requires initialized database tables. Ingestion runs explicitly through the operator CLI, outside request handling. Add private files under `data/private/` (ignored by Git). The same filename replaces the previous source atomically within one tenant; use unique filenames for distinct sources. Image-only PDFs need OCR before ingestion.
 
+## Chatbot interface
+
+After ingestion, open **http://localhost:8000**. Connect with the RAG API secret (a key in the `API_KEYS` JSON mapping in `.env`), then ask questions. The OpenAI key stays server-side. Your RAG secret and conversation stay in tab memory; refreshing requires reconnecting and clears the conversation. New conversation clears the current history. Disconnect also clears the secret.
+
+The chatbot shows source filenames with page or row references. It supports follow-ups by sending up to eight recent messages to the server, which rewrites the question before tenant-scoped retrieval. This adds a model call for follow-ups. Source chips identify evidence; they do not download private documents. Generated answers are rendered as plain text to avoid executing document or model-provided HTML. For public deployment, retain the deployment controls below and use TLS.
+
+After upgrading from the API-only version, rebuild with `docker compose up --build -d api`. Existing database content is preserved.
+
 ## Local development
 
-Python 3.11+ and PostgreSQL 16 with pgvector are required. Run `python -m venv .venv`, activate it, then `pip install -e ".[dev]"`. Start the database with `docker compose up -d db`. Configure `.env`, then `rag init-db`, `rag ingest-file data/products.csv --tenant demo`, and `uvicorn rag.api:app --reload`. Run `pytest -q` for offline tests.
+Python 3.11+ and PostgreSQL 16 with pgvector are required. Run `python -m venv .venv`, activate it, then `pip install -e ".[dev]"`. Start the database with `docker compose -f compose.yaml -f compose.dev.yaml up -d db` to expose it at localhost:55432. Configure `.env`, then `rag init-db`, `rag ingest-file data/products.csv --tenant demo`, and `uvicorn rag.api:app --reload`. Run `pytest -q` for offline tests. The standard Docker setup keeps the database internal to avoid Windows host-port conflicts; the API uses port 8000.
 
 ## Design and isolation
 
