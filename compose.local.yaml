@@ -1,0 +1,9 @@
+# Use the previously built API image and load current code from this checkout.
+# No additional Python dependencies are needed for the chatbot.
+services:
+  api:
+    pull_policy: never
+    environment:
+      PYTHONPATH: /app/src
+    volumes:
+      - ./src:/app/src:ro

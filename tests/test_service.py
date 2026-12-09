@@ -54,3 +54,43 @@ def test_follow_up_retrieves_using_resolved_question(monkeypatch):
     service.answer("a", "Explain that simply", 6,
                    history=[{"role": "user", "content": "ISO 27001 requirements"}])
     assert seen == ["Explain ISO 27001 requirements in simple language"]
+
+
+def test_tamil_no_evidence_response(monkeypatch):
+    config = service.settings().model_copy(update={"answer_language": "ta"})
+    monkeypatch.setattr(service, "settings", lambda: config)
+    monkeypatch.setattr(service, "embeddings", lambda: FakeEmbeddings())
+    monkeypatch.setattr(service, "retrieve", lambda *args: [])
+    result = service.answer("a", "இந்த ஆவணத்தின் முக்கிய கருத்து என்ன?", 6)
+    assert result["sources"] == []
+    assert "போதுமான தகவல் இல்லை" in result["answer"]
+
+
+def test_english_selection_overrides_tamil_default_and_preserves_original(monkeypatch):
+    import json
+    config = service.settings().model_copy(update={"answer_language": "ta"})
+    monkeypatch.setattr(service, "settings", lambda: config)
+    monkeypatch.setattr(service, "embeddings", lambda: FakeEmbeddings())
+    monkeypatch.setattr(service, "resolve_question", lambda *args: "ISO requirements")
+    monkeypatch.setattr(service, "retrieve", lambda *args: [
+        {"id": "real", "content": "தமிழ் ஆவணம்", "attributes": {}, "distance": .1}])
+
+    class FakeModel:
+        def __init__(self, **kwargs):
+            pass
+
+        def with_structured_output(self, schema):
+            return self
+
+        def invoke(self, messages):
+            assert "Write the entire answer in English." in messages[0].content
+            payload = json.loads(messages[1].content)
+            assert payload["original_current_question"] == "Explain that in English"
+            assert payload["standalone_search_question"] == "ISO requirements"
+            return service.GeneratedAnswer(answer="English answer", citation_ids=["real"])
+
+    monkeypatch.setattr(service, "ChatOpenAI", FakeModel)
+    result = service.answer("a", "Explain that in English", 6,
+                            history=[{"role": "user", "content": "ISO"}], language="en")
+    assert result["answer"] == "English answer"
+    assert result["sources"][0]["id"] == "real"

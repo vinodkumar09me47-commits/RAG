@@ -35,7 +35,7 @@
       <form id="chat-form" class="composer">
         <label for="question" class="sr-only">Your question</label>
         <textarea id="question" placeholder="Ask anything about your sources…" rows="1" maxlength="4000" disabled></textarea>
-        <div class="composer-bottom"><span>Grounded in your indexed knowledge</span><button id="send" type="submit" disabled>Send <span aria-hidden="true">↵</span></button></div>
+        <div class="composer-bottom"><label class="language-label" for="answer-language">Answer in <select id="answer-language"><option value="en" selected>English</option><option value="ta">தமிழ்</option><option value="auto">Question language</option></select></label><button id="send" type="submit" disabled>Send <span aria-hidden="true">↵</span></button></div>
       </form>
       <p class="fine-print">AI can make mistakes. Check the cited sources. <span>Enter to send · Shift + Enter for a new line</span></p>
     </div>

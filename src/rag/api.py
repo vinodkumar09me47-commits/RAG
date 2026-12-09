@@ -2,6 +2,7 @@ import logging
 import secrets
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import APIKeyHeader
@@ -34,6 +35,7 @@ class Query(BaseModel):
     question: str = Field(min_length=1, max_length=4000, pattern=r"\S")
     k: int = Field(default=6, ge=1, le=12)
     history: list[Turn] = Field(default_factory=list, max_length=10)
+    language: Literal["auto", "ta", "en"] | None = None
 
 
 STATIC = Path(__file__).parent / "static"
@@ -83,7 +85,11 @@ def ready():
 def query(body: Query, tenant_id: str = Depends(tenant)):
     request_id = str(uuid.uuid4())
     try:
-        if body.history:
+        if body.language is not None:
+            result = answer(tenant_id, body.question, body.k,
+                            history=[turn.model_dump() for turn in body.history],
+                            language=body.language)
+        elif body.history:
             result = answer(tenant_id, body.question, body.k,
                             history=[turn.model_dump() for turn in body.history])
         else:

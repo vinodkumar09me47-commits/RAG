@@ -28,6 +28,16 @@ The chatbot shows source filenames with page or row references. It supports foll
 
 After upgrading from the API-only version, rebuild with `docker compose up --build -d api`. Existing database content is preserved.
 
+The chatbot's **Answer in** selector chooses English, Tamil or the question's language for each request. It defaults to English and takes precedence over previous conversation language and server defaults. API clients can send `language: "en"`, `"ta"` or `"auto"`. When omitted, `ANSWER_LANGUAGE` in `.env` supplies the default (`ta` for Tamil, `en` for English, `auto` to follow the question), and an explicit request in the question can override that default. Recreate the API container after changing `.env`; existing documents do not need to be re-ingested. Tamil PDFs need extractable Unicode text; scanned pages require OCR before ingestion.
+
+If package downloads are unavailable during the rebuild, use the previously working image with the local source override:
+
+```powershell
+docker compose -f compose.yaml -f compose.local.yaml up -d --no-build --force-recreate api
+```
+
+This requires an existing API image with the project's dependencies already installed. The override mounts `src/` read-only and loads the updated chatbot code via `PYTHONPATH`; it does not change database storage or expose the database port. Use the same two `-f` options for later Compose commands in this mode. Source changes take effect after restarting the API. This is a local development setup; a production release still requires a successful image build.
+
 ## Local development
 
 Python 3.11+ and PostgreSQL 16 with pgvector are required. Run `python -m venv .venv`, activate it, then `pip install -e ".[dev]"`. Start the database with `docker compose -f compose.yaml -f compose.dev.yaml up -d db` to expose it at localhost:55432. Configure `.env`, then `rag init-db`, `rag ingest-file data/products.csv --tenant demo`, and `uvicorn rag.api:app --reload`. Run `pytest -q` for offline tests. The standard Docker setup keeps the database internal to avoid Windows host-port conflicts; the API uses port 8000.

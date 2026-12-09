@@ -127,7 +127,8 @@ byId("chat-form").addEventListener("submit", async (event) => {
   try {
     const response = await fetch("/v1/query", {
       method: "POST", headers: { "Content-Type": "application/json", "X-API-Key": apiSecret },
-      body: JSON.stringify({ question, k: 6, history: history.slice(-8) }), signal: controller.signal,
+      body: JSON.stringify({ question, k: 6, history: history.slice(-8),
+                             language: byId("answer-language").value }), signal: controller.signal,
     });
     if (!response.ok) {
       if (response.status === 401) {
